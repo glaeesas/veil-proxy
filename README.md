@@ -90,6 +90,23 @@ front; only the URL in `VEIL_WISP_URL` changes.
 Wisp speaks raw TCP from your server, so it is worth restricting: keep it on a host you control, and
 do not expose it publicly without rate limiting or auth in front.
 
+## Robot checks (“verify you are human”)
+
+A proxied page leaves from the **Wisp server's** address. Robot checks (Cloudflare and friends)
+distrust that address, so the challenge can loop forever. No setting on the server fixes this: the
+check has to see an address it trusts.
+
+Veil handles it in `public/challenge.js`. When a proxied page comes back as an error page carrying a
+challenge marker (`cf-mitigated: challenge`, `cdn-cgi/challenge-platform`, “verify you are human” …),
+the service worker replaces it with a small Veil page that says what happened and offers:
+
+- **Open it directly** — the same page in a normal tab, through your own connection. Your own
+  address passes the check. This tab is not proxied, so use it only for that site.
+- **Try again through Veil** — reloads the proxied URL, for walls that were a one-off.
+
+To keep everything proxied **and** use your own address, run the Wisp server on the machine you
+browse from (`npm start`) and set **Settings → Wisp server** to `ws://localhost:3000/wisp/`.
+
 ## Keeping the connection alive
 
 The service worker borrows the transport from an **open Veil tab** — that is the one architectural
@@ -124,7 +141,7 @@ Ultraviolet's job now, and the server only carries sockets. The hand-written deb
 
 - Cross-origin fetches, `SharedWorker`-dependent sites and anything that requires the target's
   original origin (DRM video, some auth flows) behave differently or fail.
-- Google sign-in and bot-guarded APIs reject proxied traffic.
+- Google sign-in and bot-guarded APIs reject proxied traffic (see below).
 - The Wisp server sees the plaintext of every stream it carries. Run your own.
 - Ultraviolet rewrites markup; a site that assembles URLs at runtime from fragments can still
   escape. That is inherent to rewriting, not a tuning problem.
