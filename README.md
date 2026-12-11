@@ -11,6 +11,23 @@ npm run build      # vendors Ultraviolet + Epoxy into public/uv/
 npm start          # http://localhost:3000  (static files + Wisp on /wisp/)
 ```
 
+## Run it on your computer (no account, no host)
+
+This copy serves the page **and** the Wisp socket from one process, so sites see your own address.
+Most “are you a human” checks pass here.
+
+1. On GitHub: green **Code** button → **Download ZIP**, then unzip it.
+2. Start it:
+   - **Windows** — double-click `Start Veil.bat`.
+   - **macOS** — double-click `Start Veil.command`. If macOS says you have no permission, drag the
+     file into a Terminal window and press Return.
+   - **Linux** — run `./start-veil.sh`.
+3. The first run downloads what Veil needs, then opens <http://localhost:3000>. Keep its window
+   open while you browse; close it to stop.
+
+If Node.js is missing, the launcher opens the download page. Install the **LTS** version, then start
+it again.
+
 ## Why it is built this way
 
 A rewriting proxy normally needs a server: fetch the page, rewrite every URL, hand it back. Pages
@@ -71,6 +88,9 @@ configuration — it just opens streams as the Wisp protocol asks.
 **Render (one click).** `render.yaml` is a blueprint for the `Dockerfile`: the image installs
 dependencies, runs the vendoring build, and starts `server.js` on Render's `$PORT`.
 
+Render no longer accepts proxies on its free plan, and most other free hosts name proxies in their
+rules too. The launchers above avoid hosts altogether.
+
 1. Open <https://render.com/deploy?repo=https://github.com/glaeesas/veil-proxy> and apply the
    blueprint (free plan, `oregon`). No environment variables to fill in.
 2. Wait for the first build, then copy the service URL. The Wisp endpoint is
@@ -104,8 +124,10 @@ the service worker replaces it with a small Veil page that says what happened an
   address passes the check. This tab is not proxied, so use it only for that site.
 - **Try again through Veil** — reloads the proxied URL, for walls that were a one-off.
 
-To keep everything proxied **and** use your own address, run the Wisp server on the machine you
-browse from (`npm start`) and set **Settings → Wisp server** to `ws://localhost:3000/wisp/`.
+To keep everything proxied **and** use your own address, run the whole of Veil on the machine you
+browse from: `npm start`, then open <http://localhost:3000> instead of the Pages copy. The Pages
+copy cannot do this: browsers refuse a plain `ws://` connection from an `https` page, so a Wisp
+server on your computer is unreachable from it.
 
 ## Keeping the connection alive
 
